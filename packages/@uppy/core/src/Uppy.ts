@@ -1583,7 +1583,12 @@ export class Uppy<
     const uploadID = this.#createUpload([fileID], {
       forceAllowNewUpload: true, // create new upload even if allowNewUpload: false
     })
-    return this.#runUpload(uploadID)
+    return this.#runUpload(uploadID).then((result) => {
+      if (result != null) {
+        this.emit('complete', result)
+      }
+      return result
+    })
   }
 
   logout(): void {

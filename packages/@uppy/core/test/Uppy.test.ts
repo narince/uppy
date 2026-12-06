@@ -1681,6 +1681,25 @@ describe('src/Core', () => {
         expect(onUpload).toHaveBeenCalledTimes(1)
       })
     })
+    it('emits complete with the result of retrying a single file', async () => {
+      using core = new Core()
+      const fileID = core.addFile({
+        name: 'retry.txt',
+        type: 'text/plain',
+        data: new Blob(['retry']),
+      })
+      core.setFileState(fileID, { error: 'Upload failed' })
+      const onComplete = vi.fn()
+      core.on('complete', onComplete)
+
+      const result = await core.retryUpload(fileID)
+
+      expect(result?.successful?.map((file) => file.id)).toEqual([fileID])
+      expect(result?.failed).toEqual([])
+      expect(onComplete).toHaveBeenCalledTimes(1)
+      expect(onComplete.mock.calls[0][0]).toBe(result)
+    })
+
     describe('while the original upload is still running', () => {
       // Uploader whose files succeed or fail when the test says so.
       function controlledUploader(core: Core<any, any>) {
